@@ -2559,3 +2559,17 @@ Two things this cost, both now checked:
 > control that happens to live inside a feature does not belong to that feature, and it will
 > leave with it silently — the harness will keep reporting that the accommodation is there,
 > because a thing can be present and still be missing a limb.
+
+## §115. An instrument that tours the site is a student touring the site
+
+> **Evidence (2026-12-14).** The `foot` group added on 2026-09-21 walks every screen with
+> `MF.go()` to prove the closing line survives a repaint. A walk is not neutral: it rebuilt
+> the mine, so `validate()` run from the mine handed back the old, detached columns
+> (`selfharm` caught that one), and it spent Mr Factor's first greeting in all nine rooms,
+> which nothing caught at all. Every check was green from the surface, which is the only
+> place `validate()` had been run since.
+
+**A check that navigates must put back everything a student's navigation would change** —
+the screen, the live DOM handles, the guide's memory of what it has shown — and `selfharm`
+must assert each of them. And run `validate()` from more than one screen: the mine is where
+both of these were waiting, and so was a read-aloud that said nothing.

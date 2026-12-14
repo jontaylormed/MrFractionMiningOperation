@@ -29463,7 +29463,9 @@ MF.reopenAccess = function(){
 };
 
 /* READ ALOUD */
-MF.READ_SEL = '.gtext, .lede, .sact, .swhy, .lsdoes, .achint, .rwbody, .rwtie, .note, .mthint, .qt, .qsub';
+/* .depthline IS THE MINE'S OWN SENTENCE. Without it a fresh mine, with his
+   bubble shut, read nothing at all (the readall group). */
+MF.READ_SEL = '.gtext, .lede, .sact, .swhy, .lsdoes, .achint, .rwbody, .rwtie, .note, .mthint, .qt, .qsub, .depthline';
 MF.readAloud = function(){
   if(!('speechSynthesis' in window)) return 0;
   MF.readStop();
@@ -35602,6 +35604,7 @@ MF.validate = function(){
   /* THE INSTRUMENT MUST NOT DAMAGE THE SUBJECT (VERIFICATION s35). */
   var _liveMine = MF._mine;
   var _liveScreen = MF.state.screen;
+  var _liveGuide = JSON.stringify(MF.guideState || {});
 
   /* 1. the engine: every factorisation must multiply back exactly */
   for(var a=0;a<=6;a++) for(var b=-12;b<=12;b++) for(var c=-12;c<=12;c++){
@@ -41884,14 +41887,41 @@ MF.validate = function(){
     /* IT IS OUTSIDE THE SCREEN, so a repaint cannot take it away. Every screen
        is entered and the footer must survive all of them. */
     var wasScreen = MF.state.screen;
+    /* THE TOUR IS A STUDENT WALKING EVERY ROOM, and a student walking a room
+       spends Mr Factor's first greeting there. Without this the instrument
+       marked all nine rooms as seen and shut his bubble (VERIFICATION s35). */
+    var footGuide = JSON.parse(JSON.stringify(MF.guideState || {}));
+    var footVol = MF.state.access.readVol;
     Object.keys(MF.SCREENS).forEach(function(name){
       chk('foot');
       try { MF.go(name); } catch(e){ errs.push('foot: ' + name + ' threw: ' + e.message); return; }
       var f = document.getElementById('sitefoot');
       if(!f || !(f.textContent || '').trim())
         errs.push('foot: the closing line is missing on "' + name + '"');
+      /* "READ THIS PAGE" READS THE PAGE, WITH HIS BUBBLE SHUT. The mine said
+         nothing here: none of its own words were in MF.READ_SEL, and the
+         silence group only ever asked from a screen where he was talking. */
+      if('speechSynthesis' in window){
+        chk('readall');
+        var raSpeak = window.speechSynthesis.speak, raSaw = null;
+        window.speechSynthesis.speak = function(u){ raSaw = u; };
+        MF.guideState.open = false; MF.paintGuide();
+        MF.state.access.readVol = 1;
+        try { MF.readAloud(); } catch(e){}
+        window.speechSynthesis.speak = raSpeak;
+        MF.state.access.readVol = footVol;
+        if(!raSaw || !(raSaw.text || '').trim())
+          errs.push('readall: "Read this page" says nothing on "' + name +
+                    '" once Mr Factor\'s bubble is shut');
+      }
     });
     try { MF.go(wasScreen); } catch(e){}
+    MF.guideState = footGuide;
+    try { MF.paintGuide(); } catch(e){}
+    /* GOING BACK BUILDS A NEW MINE. The one saved at the top of validate() is
+       off the page now, and handing it back at the end would leave every click
+       on the bench landing in a dead DOM. Hand back the one the student has. */
+    if(wasScreen === 'mine') _liveMine = MF._mine;
     chk('foot');
     if(document.querySelector('#screen #sitefoot'))
       errs.push('foot: the closing line is inside #screen, so a repaint will delete it');
@@ -42310,6 +42340,18 @@ MF.validate = function(){
   chk('selfharm');
   if(MF.state.screen !== _liveScreen)
     errs.push('selfharm: validate() changed which screen the student is on (' + _liveScreen + ' -> ' + MF.state.screen + ')');
+  /* NOR WHICH ROOMS MR FACTOR HAS ALREADY GREETED. A room marked seen is a room
+     he walks into silently, so an instrument that tours the site spends every
+     first greeting the student had left. */
+  chk('selfharm');
+  var gSeenWas = Object.keys(JSON.parse(_liveGuide).seen || {}).sort().join(','),
+      gSeenNow = Object.keys((MF.guideState || {}).seen || {}).sort().join(',');
+  if(gSeenNow !== gSeenWas)
+    errs.push('selfharm: validate() changed which rooms Mr Factor has greeted (' +
+              (gSeenWas || 'none') + ' -> ' + (gSeenNow || 'none') + ')');
+  /* and his bubble goes back exactly as it was found, open or shut */
+  MF.guideState = JSON.parse(_liveGuide);
+  try { MF.paintGuide(); } catch(e){}
 
   var out = {checked:checked, byGroup:counts, errors:errs.length,
              control: (controlFailed && bannedControl) ? 'both controls failed as required' : 'A CONTROL DID NOT FAIL',

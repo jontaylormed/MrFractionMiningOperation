@@ -77,7 +77,7 @@ MF.validate()
 
 **About 46,525 checks across 50 groups, 0 errors, and two controls that must fail — and do.** The sweep covers the factor engine, seam classification, hundreds of generated lumps across all nine layers, the printer, the pour, the forge, every tool's reading and lesson, colour contrast on every rendered surface, the reading-and-access panel, the no-gate rule, the no-grades rule, and the 432 assertions that the site can make no sound and that read-aloud still works.
 
-Every check carries a control that must fail, and a new check is proved by reintroducing the fault it exists to catch. `docs/VERIFICATION.md` records 114 such rules, each written after a real failure.
+Every check carries a control that must fail, and a new check is proved by reintroducing the fault it exists to catch. `docs/VERIFICATION.md` records 115 such rules, each written after a real failure.
 
 Run it at **380×780, 560×760, 994×700 and 1250×900**; a group green at one width has only proved itself at that width. `MF.playthrough(layer)` drives a whole lump end to end and reports what it did.
 
@@ -93,7 +93,7 @@ It deploys through **`.github/workflows/pages.yml`**: every push to `main` uploa
 
 It is the only check that examines what a student actually opens: it re-runs the site's own checks on the published copy, confirms nothing is fetched over the network, builds **every** screen in the registry, and re-asserts the no-grades rule against the student screens while sparing the teacher page. On a sister project this step was skipped and the site went live broken, because two directories had never been committed — something no local check could have caught.
 
-Last run on the live URL: **12 of 12 pass**, `MF.validate()` 0 errors across 46,505 checks, both controls failing as required, 9 of 9 screens built. *That run predates the removal of the audio; the next deploy needs a fresh one.*
+Last run on the live URL: **12 of 12 pass**, `MF.validate()` 0 errors across 46,505 checks, both controls failing as required, 9 of 9 screens built. *That run predates the removal of the audio. The build since has been re-verified over a local server (12 of 12 at all four widths, 2026-12-14; see `docs/SITE-STATE.md`), but a run on the live URL is still owed.*
 
 ## Layout
 
@@ -107,7 +107,7 @@ NOTICE                           who owns what, and what the licences do not cov
 docs/MINE-SPEC.md                what v1 is, and what is deliberately out
 docs/MR-FRACTION-PHILOSOPHY.md   what makes it a Mr Fraction site (incl. §2.5a)
 docs/SITE-STATE.md               the only document that states what exists
-docs/VERIFICATION.md             114 rules, each written after a real failure
+docs/VERIFICATION.md             115 rules, each written after a real failure
 .claude/agents/                  five review charters, deliberately disjoint
 tools/verify-published.js        run this on the live URL — see above
 tools/text-harvest.js            every student-facing string, before vs after
@@ -155,7 +155,7 @@ Sound will return when there is audio the project has the right to publish **und
 This site was designed, written and verified in collaboration with [Claude](https://claude.com/claude-code) (Claude Code, Anthropic). The metaphor, the `MF.validate()` harness, the verification rules and most of the prose were worked out in conversation.
 
 - **Every commit carries a `Co-Authored-By: Claude` trailer**, so `git log` is the complete record.
-- `docs/VERIFICATION.md` is the collaboration's clearest output: 114 rules, most written immediately after a failure Claude introduced.
+- `docs/VERIFICATION.md` is the collaboration's clearest output: 115 rules, most written immediately after a failure Claude introduced.
 
 Mathematical content, pedagogy and every decision about what this teaches are the author's.
 

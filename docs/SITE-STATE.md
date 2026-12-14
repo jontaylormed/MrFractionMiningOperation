@@ -1,7 +1,7 @@
 # What the site is, right now
 ### The single place any brief, agent or session reads to find out what exists
 
-**Last re-verified 2026-12-14**, against commit `9c6fd66` (the deployed build), after the audio was removed — see *Verified after the audio came out* at the foot of this file. **Two defects open** there. The paragraph below is the 2026-09-05 baseline.
+**Last re-verified 2026-12-14**, against commit `9c6fd66` (the deployed build), after the audio was removed — see *Verified after the audio came out* at the foot of this file. The two defects it found are **fixed** in the same section. The paragraph below is the 2026-09-05 baseline.
 
 **Verified 2026-09-05** by `MF.validate()` in a browser over a **local HTTP server** at **380, 560, 994 and 1250px**, by `MF.playthrough(4)` and `(5)`, and by hand-driven contrast sweeps of **145 mine states and 146 forge/workshop states at each of those four widths — 1,164 renders** (`VERIFICATION.md` §67, §68). **`file://` could not be used:** the preview pane renders it as a static snapshot and `MF` never runs, so nothing on the page can be exercised at all.
 
@@ -24,7 +24,7 @@
 | **Screens** | **eight** — surface, the Stamp Mill, the Casting Shed and its three workshops, the mine, the forge |
 | **Layers** | **five**, all reachable from the first screen, none gated on anything |
 | **Instruments** | **seven**, all made at the forge, none granted |
-| **Validation** | `MF.validate()` → **≈46,600 checks / 51 groups / 0 errors when run from the surface** (2026-12-14; it was 26,600 / 48 on 2026-09-05). **Run from the mine it reports 2 errors** — see the foot of this file. Two controls that must fail, two controls that must fail, and do — **run it at the width you ship from**, because `layout`, `reach`, `hollow` and `cartdraw` measure the live viewport and report it (`VERIFICATION.md` §61, §63, §65). Verified at **380×780, 560×760, 994×700 and 1250×900** |
+| **Validation** | `MF.validate()` → **≈46,610 checks / 52 groups / 0 errors, from the surface or from the mine** (2026-12-14; it was 26,600 / 48 on 2026-09-05). Two controls that must fail, two controls that must fail, and do — **run it at the width you ship from**, because `layout`, `reach`, `hollow` and `cartdraw` measure the live viewport and report it (`VERIFICATION.md` §61, §63, §65). Verified at **380×780, 560×760, 994×700 and 1250×900** |
 
 > **A check is only as wide as the space it sweeps.** The `truthy` group reported 0 errors across 642 checks while **1,970 Decimal Dial states printed a falsehood**, because it tested each lump's original integer coefficients and never nudged `c` — the one thing the dial exists to do. It now sweeps every slider position the control can reach (3,287 checks). Ask of any green result: *what did it not look at?*
 | **Runtime** | Zero dependencies, no build step, no network requests, no storage, runs from `file://` |
@@ -2931,3 +2931,22 @@ dishonest from the screen most worth checking from.
 **Translations:** structurally complete, and **still unread by any fluent speaker**. The
 handful of strings identical to English are names, formulas, markup, or words the language
 shares (French *Second Rail*, *Surface*; Indonesian *Trinomial*). None is a missed string.
+
+### Both fixed, the same day
+
+**Read-aloud on the mine.** `.depthline` — the layer's own sentence, *"The ore here is plain
+numbers…"* — is in `MF.READ_SEL`. A new group, **`readall`** (9 checks), opens every screen
+in the registry with Mr Factor's bubble shut and asserts "Read this page" says something.
+Control: take `.depthline` back out and it reports the mine.
+
+**`validate()` from the mine.** The `foot` tour now hands back the mine it rebuilt rather
+than the one it replaced. **The same tour was also spending Mr Factor's first greeting in
+every room** — after one `validate()`, all nine rooms were marked seen and he walked into
+each of them silently. Not caught before because nothing checked it: `selfharm` now asserts
+the set of greeted rooms is unchanged, and `validate()` puts his bubble back open or shut as
+it found it. Controls: drop either restore and `selfharm` names the fault.
+
+**Proved:** 0 errors at all four widths (46,606–46,615 checks, 52 groups), from the surface
+and from the mine; published-copy check 12 of 12 at every width, including after the
+playthroughs; all fifteen other languages 0 errors at 380. Still over a local server — the
+live-URL run is still owed.
