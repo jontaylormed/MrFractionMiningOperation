@@ -1,7 +1,9 @@
 # What the site is, right now
 ### The single place any brief, agent or session reads to find out what exists
 
-**Last verified 2026-09-05** by `MF.validate()` in a browser over a **local HTTP server** at **380, 560, 994 and 1250px**, by `MF.playthrough(4)` and `(5)`, and by hand-driven contrast sweeps of **145 mine states and 146 forge/workshop states at each of those four widths — 1,164 renders** (`VERIFICATION.md` §67, §68). **`file://` could not be used:** the preview pane renders it as a static snapshot and `MF` never runs, so nothing on the page can be exercised at all.
+**Last re-verified 2026-12-14**, against commit `9c6fd66` (the deployed build), after the audio was removed — see *Verified after the audio came out* at the foot of this file. **Two defects open** there. The paragraph below is the 2026-09-05 baseline.
+
+**Verified 2026-09-05** by `MF.validate()` in a browser over a **local HTTP server** at **380, 560, 994 and 1250px**, by `MF.playthrough(4)` and `(5)`, and by hand-driven contrast sweeps of **145 mine states and 146 forge/workshop states at each of those four widths — 1,164 renders** (`VERIFICATION.md` §67, §68). **`file://` could not be used:** the preview pane renders it as a static snapshot and `MF` never runs, so nothing on the page can be exercised at all.
 
 ---
 
@@ -22,7 +24,7 @@
 | **Screens** | **eight** — surface, the Stamp Mill, the Casting Shed and its three workshops, the mine, the forge |
 | **Layers** | **five**, all reachable from the first screen, none gated on anything |
 | **Instruments** | **seven**, all made at the forge, none granted |
-| **Validation** | `MF.validate()` → **26,600 checks / 48 groups / 0 errors**, two controls that must fail, and do — **run it at the width you ship from**, because `layout`, `reach`, `hollow` and `cartdraw` measure the live viewport and report it (`VERIFICATION.md` §61, §63, §65). Verified at **380×780, 560×760, 994×700 and 1250×900** |
+| **Validation** | `MF.validate()` → **≈46,600 checks / 51 groups / 0 errors when run from the surface** (2026-12-14; it was 26,600 / 48 on 2026-09-05). **Run from the mine it reports 2 errors** — see the foot of this file. Two controls that must fail, two controls that must fail, and do — **run it at the width you ship from**, because `layout`, `reach`, `hollow` and `cartdraw` measure the live viewport and report it (`VERIFICATION.md` §61, §63, §65). Verified at **380×780, 560×760, 994×700 and 1250×900** |
 
 > **A check is only as wide as the space it sweeps.** The `truthy` group reported 0 errors across 642 checks while **1,970 Decimal Dial states printed a falsehood**, because it tested each lump's original integer coefficients and never nudged `c` — the one thing the dial exists to do. It now sweeps every slider position the control can reach (3,287 checks). Ask of any green result: *what did it not look at?*
 | **Runtime** | Zero dependencies, no build step, no network requests, no storage, runs from `file://` |
@@ -2868,3 +2870,64 @@ Mr Factor are reserved under both licences, and are now the only reservation.
 `MF.validate()` 0 errors over 46,505 checks with both controls failing, 9 of 9 screens
 built, nothing fetched over the network, no storage APIs in use. See VERIFICATION §112 for
 the one failure that run produced, which was the checking tool rather than the site.
+
+## The closing line (2026-09-21)
+
+Every screen ends on a footer, `#sitefoot`: **"A Mr Fraction site"** over the masthead's own
+tagline, read from the same `top.tagline` key so the two cannot drift. It sits outside
+`#screen` so a repaint cannot take it, and outside the dock so Mr Factor never speaks over it.
+It names the **brand, not the character**, in all sixteen languages. Group `foot`, 64 checks.
+
+**`docs/VOICE.md` no longer exists.** It went with the audio in `422c3f1`; the reference to it
+under *For Teachers* above is history, not a file you can open.
+
+## Verified after the audio came out (2026-12-14)
+
+**Against `9c6fd66`, which is `main` and is the build the last Pages run deployed** (workflow
+run of 2026-09-22, success). Pages uploads the repository as it stands, so this is the
+published file — but it was served from a **local HTTP server in headless Chromium**, not
+fetched from the live URL, which the environment that ran it could not reach. **A run of
+`tools/verify-published.js` on the live URL is still owed.**
+
+**How it was run, and the first result was instrument error.** The first pass called
+`MF.validate()` without pressing *Enter the Operation*, and reported 6 errors in `parts` and
+`guide` — all of them Mr Factor's dock refusing to open over the loading screen, which is
+the correct behaviour. Pressing Enter first, as a student does, cleared all six
+(`VERIFICATION.md` §109: validate from where the student is standing).
+
+**Proved, after Enter, from the surface:**
+
+| | 380×780 | 560×760 | 994×700 | 1250×900 |
+|---|---|---|---|---|
+| `MF.validate()` errors / checks | 0 / 46,596 | 0 / 46,595 | 0 / 46,605 | 0 / 46,605 |
+| `tools/verify-published.js` | 12 of 12 | 12 of 12 | 12 of 12* | 12 of 12 |
+
+51 groups, both controls failing as required, no page errors, **zero requests** outside the
+page itself. `MF.playthrough` 1, 4, 5 and 9 all reach native metal and rebuild the lump.
+Every one of the fifteen other languages: **0 errors at 380×780**, Arabic and Urdu right to
+left, **no missing keys** (1,265 each). Nothing in the file builds an `AudioContext` except
+the checks' own spies, and **no audio file appears anywhere in the history**.
+
+*\* At 994 the published-copy check was run after the playthroughs, from the mine, and
+failed on the two defects below. Run from the surface it passes.*
+
+**Defect 1 — "Read this page" is silent on a fresh mine.** With Mr Factor's bubble closed,
+`MF.readAloud()` speaks on every other screen (320–1,512 characters) and says **nothing** on
+the mine until something is on the bench: none of the mine's own text — the layer's
+`.depthline`, the shaft and yard `.hint`s, the empty-yard `.yempty` lines — is in
+`MF.READ_SEL`. A student who has dismissed the guide and asks the page to be read hears
+silence. It surfaces in `validate()` as *"silence: read-aloud did not speak at all"*, but only
+when validate runs on the mine, and it was already present at `422c3f1`, the commit that
+added the check. The `silence` group is green from every other screen, so it never saw it.
+
+**Defect 2 — `validate()` run on the mine kills the live mine.** It reports *"selfharm:
+validate() left the live mine columns detached"*, and it is true: afterwards the bench is
+detached and read-aloud on it returns nothing. Introduced by `9c6fd66`: the new `foot` group
+calls `MF.go()` on every screen and back, which builds a **fresh** mine, and the end of
+`validate()` then puts back `MF._mine = _liveMine` — the old, now-detached columns. Students
+never run `validate()`, so this harms only whoever is checking, but it makes the instrument
+dishonest from the screen most worth checking from.
+
+**Translations:** structurally complete, and **still unread by any fluent speaker**. The
+handful of strings identical to English are names, formulas, markup, or words the language
+shares (French *Second Rail*, *Surface*; Indonesian *Trinomial*). None is a missed string.
